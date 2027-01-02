@@ -131,7 +131,7 @@ jobs:
           SDK_DIR="$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs"
           sudo rm -rf "$SDK_DIR/iPhoneOS26.5.sdk"
           sudo cp -R "$IOS27_SDK" "$SDK_DIR/iPhoneOS26.5.sdk"
-          sudo ln -sfn "iPhoneOS26.5.sdk" "$SDK_DIR/iPhoneOS.sdk"
+          sudo rm -rf "$SDK_DIR/iPhoneOS.sdk"
           xcodebuild -showsdks | grep -i 26.5
           make -C Application -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 IOS27_SDK_NAME=iphoneos26.5
 
