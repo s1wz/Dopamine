@@ -82,7 +82,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ios27sdk"
           unzip -q "$RUNNER_TEMP/iPhoneOS27.0.sdk.zip" -d "$RUNNER_TEMP/ios27sdk"
           test -d "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk"
-          echo "IOS27_SDK=$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" >> "$GITHUB_ENV"
+          XCODE_DEV="$(xcode-select -p)"
+          test -d "$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs"
+          sudo cp -R "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" "$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk"
+          xcodebuild -showsdks | grep -i 27.0
+          echo "IOS27_SDK_NAME=iphoneos27.0" >> "$GITHUB_ENV"
 
       - name: Download Bootstraps
         run: |
