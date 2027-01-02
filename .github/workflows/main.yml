@@ -82,11 +82,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ios27sdk"
           unzip -q "$RUNNER_TEMP/iPhoneOS27.0.sdk.zip" -d "$RUNNER_TEMP/ios27sdk"
           test -d "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk"
-          XCODE_DEV="$(xcode-select -p)"
-          test -d "$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs"
-          sudo cp -R "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" "$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk"
-          xcodebuild -showsdks | grep -i 27.0
-          echo "IOS27_SDK_NAME=iphoneos27.0" >> "$GITHUB_ENV"
+          python3 - "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" <<'PY'
+          import pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          patched = 0
+          for p in root.rglob("*.tbd"):
+              text = p.read_text(encoding="utf-8")
+              if ", arm64e.x1-ios" in text:
+                  p.write_text(text.replace(", arm64e.x1-ios", ""), encoding="utf-8")
+                  patched += 1
+          print(f"patched {patched} tbd files")
+          PY
+          echo "IOS27_SDK=$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" >> "$GITHUB_ENV"
 
       - name: Download Bootstraps
         run: |
@@ -97,10 +104,22 @@ jobs:
 
       - name: Build
         run: |
-          set -x
+          set -euxo pipefail
           export BASEDIR="$(pwd)"
           export THEOS="${BASEDIR}/theos"
-          gmake -j$(sysctl -n hw.logicalcpu) NIGHTLY=1
+          export NIGHTLY=1
+          export BUILD_STANDALONE=0
+          export COMMIT_HASH="$(git rev-parse HEAD)"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          make -C BaseBin -j$(sysctl -n hw.logicalcpu)
+          make -C Packages -j$(sysctl -n hw.logicalcpu)
+          make -C Standalone -j$(sysctl -n hw.logicalcpu)
+          XCODE_DEV="$(xcode-select -p)"
+          TEST_SDK="$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk"
+          sudo rm -rf "$TEST_SDK"
+          sudo cp -R "$IOS27_SDK" "$TEST_SDK"
+          xcodebuild -showsdks | grep -i 27.0
+          make -C Application -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 IOS27_SDK_NAME=iphoneos27.0
 
       - name: Upload Artifact
         id: dopamine-latest-upload
