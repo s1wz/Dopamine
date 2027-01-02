@@ -82,6 +82,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ios27sdk"
           unzip -q "$RUNNER_TEMP/iPhoneOS27.0.sdk.zip" -d "$RUNNER_TEMP/ios27sdk"
           test -d "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk"
+          chmod -R u+w "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk"
           python3 - "$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" <<'PY'
           import pathlib, sys
           root = pathlib.Path(sys.argv[1])
