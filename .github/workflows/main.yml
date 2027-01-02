@@ -93,6 +93,18 @@ jobs:
                   p.write_text(text.replace(", arm64e.x1-ios", ""), encoding="utf-8")
                   patched += 1
           print(f"patched {patched} tbd files")
+          import plistlib, json
+          settings = root / "SDKSettings.plist"
+          data = plistlib.loads(settings.read_bytes())
+          for key, value in {"Version": "26.5", "CanonicalName": "iphoneos26.5", "DisplayName": "iOS 26.5", "MinimalDisplayName": "26.5"}.items():
+              data[key] = value
+          settings.write_bytes(plistlib.dumps(data))
+          settings_json = root / "SDKSettings.json"
+          if settings_json.exists():
+              data = json.loads(settings_json.read_text(encoding="utf-8"))
+              for key, value in {"Version": "26.5", "CanonicalName": "iphoneos26.5", "DisplayName": "iOS 26.5", "MinimalDisplayName": "26.5"}.items():
+                  data[key] = value
+              settings_json.write_text(json.dumps(data), encoding="utf-8")
           PY
           echo "IOS27_SDK=$RUNNER_TEMP/ios27sdk/iPhoneOS27.0.sdk" >> "$GITHUB_ENV"
 
@@ -116,11 +128,12 @@ jobs:
           make -C Packages -j$(sysctl -n hw.logicalcpu)
           make -C Standalone -j$(sysctl -n hw.logicalcpu)
           XCODE_DEV="$(xcode-select -p)"
-          TEST_SDK="$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS27.0.sdk"
-          sudo rm -rf "$TEST_SDK"
-          sudo cp -R "$IOS27_SDK" "$TEST_SDK"
-          xcodebuild -showsdks | grep -i 27.0
-          make -C Application -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 IOS27_SDK_NAME=iphoneos27.0
+          SDK_DIR="$XCODE_DEV/Platforms/iPhoneOS.platform/Developer/SDKs"
+          sudo rm -rf "$SDK_DIR/iPhoneOS26.5.sdk"
+          sudo cp -R "$IOS27_SDK" "$SDK_DIR/iPhoneOS26.5.sdk"
+          sudo ln -sfn "iPhoneOS26.5.sdk" "$SDK_DIR/iPhoneOS.sdk"
+          xcodebuild -showsdks | grep -i 26.5
+          make -C Application -j$(sysctl -n hw.logicalcpu) NIGHTLY=1 IOS27_SDK_NAME=iphoneos26.5
 
       - name: Upload Artifact
         id: dopamine-latest-upload
