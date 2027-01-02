@@ -17,10 +17,10 @@ Dopamine.ipa: build/Build/Products/Debug-iphoneos/Dopamine.app
 
 ifeq ($(NIGHTLY), 1)
 build/Build/Products/Debug-iphoneos/Dopamine.app: FORCE
-	xcodebuild -sdk "$(IOS27_SDK_NAME)" -scheme Dopamine -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO GCC_PREPROCESSOR_DEFINITIONS='NIGHTLY=1 COMMIT_HASH=\"$(COMMIT_HASH)\"'
+	xcodebuild -project Dopamine.xcodeproj -target Dopamine -configuration Debug -sdk "$(IOS27_SDK_NAME)" SYMROOT="$(CURDIR)/build/Build/Products" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO GCC_PREPROCESSOR_DEFINITIONS='NIGHTLY=1 COMMIT_HASH=\"$(COMMIT_HASH)\"'
 else
 build/Build/Products/Debug-iphoneos/Dopamine.app: FORCE
-	xcodebuild -sdk "$(IOS27_SDK_NAME)" -scheme Dopamine -derivedDataPath build -destination 'generic/platform=iOS' CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
+	xcodebuild -project Dopamine.xcodeproj -target Dopamine -configuration Debug -sdk "$(IOS27_SDK_NAME)" SYMROOT="$(CURDIR)/build/Build/Products" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
 endif
 
 clean:
